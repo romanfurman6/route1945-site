@@ -65,8 +65,11 @@ export function useSequence(canvasRef, { name, progress, blend = false, still = 
       if (!blobs[c]) { for (let d = 1; d < count; d++) if (blobs[c - d] || blobs[c + d]) { decode(c - d); decode(c + d); break } }
       ask()
     }
+    let begin; const started = new Promise(r => { begin = r })
+    if (progress.get() > 0) begin()
     const load = async () => {
       for (let k = 0; k < (still === null ? packs.length : 1) && alive; k++) {   // coarse to fine: a fast scroll always has a frame close by
+        if (k === 2) await started   // the in-between frames wait for the first scroll, so opening the page stays light
         let blob
         try { const r = await fetch(`./seq/${name}_${k}.webp`); if (!r.ok) continue; blob = await r.blob() } catch { continue }
         for (const [i, at, size] of packs[k]) blobs[i] = picture(blob, at, size)
@@ -76,7 +79,7 @@ export function useSequence(canvasRef, { name, progress, blend = false, still = 
     const io = new IntersectionObserver(e => { if (e[0].isIntersecting && !near) { near = true; load() } }, { rootMargin: '150% 0px' })
     io.observe(canvas)
     seek(still ?? progress.get())
-    const off = still === null ? progress.on('change', seek) : () => {}
+    const off = still === null ? progress.on('change', v => { if (v > 0) begin(); seek(v) }) : () => {}
     return () => { alive = false; off(); io.disconnect(); cancelAnimationFrame(raf); bitmaps.forEach(b => b.close()); bitmaps.clear() }
   }, [name, count, packs, blend, still, progress, canvasRef])
 }

@@ -90,7 +90,7 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .paints button:hover{transform:scale(1.08)}
 .paints button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--cream)}
 
-.city{height:620vh}
+.city{height:220vh}
 .bigyear{position:absolute;z-index:2;left:var(--pad);bottom:clamp(24px,4.6vh,56px);transform-origin:0 100%;font:800 clamp(130px,25vw,440px)/.76 var(--cond);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 .shots .stage{display:flex;align-items:center}
@@ -176,6 +176,6 @@ footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
   .maps{padding-top:80px}.countries{max-width:150svh;margin-inline:auto}
 }
 @media (prefers-reduced-motion:reduce){
-  .hero,.needs,.city,.seasons{height:260vh}
+  .hero,.needs,.seasons{height:260vh}.city{height:100vh}
   *{transition-duration:.01ms!important}
 }

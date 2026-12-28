@@ -189,23 +189,32 @@ function Ride() {
   )
 }
 
+/** Fifty years of one town: a video that starts once the section fills the screen, the year follows it. */
 function City() {
-  const ref = useRef(null)
-  const p = useStage(ref)
-  const film = useTransform(p, [0.04, 0.92], [0, 1])
-  const year = useRef(null), reduce = useReducedMotion()
-  useMotionValueEvent(film, 'change', v => {
-    if (reduce) v = 1   // the picture stands still at the end of the story, so does the year
-    if (year.current) year.current.textContent = Math.round(1950 + v * 50) })
-  const size = useTransform(p, [0, 1], [1, 1.12])
+  const ref = useRef(null), film = useRef(null), year = useRef(null)
+  const tall = useTall(), reduce = useReducedMotion()
+  const seen = useInView(ref, { amount: 0.4 }), near = useInView(ref, { margin: '120% 0px', once: true })
+  const name = `city_${tall ? 'p' : 'l'}`
+  useEffect(() => {
+    const v = film.current
+    if (reduce || !near) return
+    if (!seen) return v.pause()
+    if (v.ended) v.currentTime = 0
+    v.play().catch(() => {})
+    let raf = requestAnimationFrame(function tick() {
+      if (year.current && v.duration) year.current.textContent = Math.round(1950 + v.currentTime / v.duration * 50)
+      raf = requestAnimationFrame(tick)
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [seen, near, reduce, name])
   return (
     <section className="scene city" ref={ref}>
       <div className="stage">
-        <Sequence name="city" progress={film} still={1} />
+        <video key={name} ref={film} className="fill" src={near && !reduce ? `./media/${name}.mp4` : undefined} poster={near ? `./media/${name}_${reduce ? 'end' : 'start'}.webp` : undefined} muted playsInline preload="auto" aria-hidden="true" />
         <div className="fill foot-shade" />
         <div className="fill top-shade" />
-        <motion.div className="bigyear" style={{ scale: size }} aria-hidden="true" ref={year}>{reduce ? 2000 : 1950}</motion.div>
-        <Beat p={p} from={0.03} to={1.1} title="One town, fifty years" className="right" />
+        <div className="bigyear" aria-hidden="true" ref={year}>{reduce ? 2000 : 1950}</div>
+        <div className="beat right"><h2>One town, fifty years</h2></div>
       </div>
     </section>
   )
