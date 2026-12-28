@@ -9,3 +9,7 @@ One-page site for **Route 1945**: React, [motion](https://motion.dev) for the sc
 - `public/img/`: seasons, screenshots and country maps, all from the game. `public/models/`: the game's vehicles (meshopt).
 - `public/media/teaser.mp4`: the teaser. `train_l.mp4`, `train_p.mp4`: the train ride, plays by itself when on screen.
 - `public/CNAME`: custom domain.
+
+## Publishing
+
+GitHub Pages serves the root of `main` as it is, so `main` holds only the built files (`npm run build`, then the content of `dist/`). This source lives on the `react-redesign` branch.

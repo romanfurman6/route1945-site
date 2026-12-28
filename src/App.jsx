@@ -244,7 +244,7 @@ const SHOTS = [
   ['routes', 'Run', PathIcon, 'The list of routes with their profit'],
   ['chains', 'Plan', MapTrifoldIcon, 'The map of cargo chains'],
   ['company', 'Compete', StrategyIcon, 'A rival company'],
-  ['exchange', 'Own', ChartLineUpIcon, 'The stock exchange'],
+  ['exchange', 'Invest', ChartLineUpIcon, 'The stock exchange'],
 ]
 function Shots() {
   const ref = useRef(null), track = useRef(null)
