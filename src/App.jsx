@@ -248,7 +248,7 @@ function Seasons() {
   )
 }
 
-const SHOTS = [
+export const SHOTS = [
   ['build', 'Build', HammerIcon, 'Building railway track'],
   ['routes', 'Run', PathIcon, 'The list of routes with their profit'],
   ['chains', 'Plan', MapTrifoldIcon, 'The map of cargo chains'],
