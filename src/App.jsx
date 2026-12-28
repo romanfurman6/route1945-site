@@ -3,6 +3,9 @@ import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMoti
 import { ArrowUpRightIcon, ChartLineUpIcon, HammerIcon, MapTrifoldIcon, PathIcon, PlayIcon, StrategyIcon, XIcon } from '@phosphor-icons/react'
 import { siDiscord, siInstagram, siSteam, siThreads, siX, siYoutube } from 'simple-icons'
 import { useSequence } from './useSequence.js'
+import { CargoPile } from './Cargo.jsx'
+import ShotsStack from './ShotsStack.jsx'
+import './cargo.css'
 import { SOCIALS, STEAM_URL } from './config.js'
 
 const Garage = lazy(() => import('./Garage.jsx'))
@@ -15,10 +18,9 @@ function Brand({ id }) {
   return <svg className="brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={ICONS[id].path} /></svg>
 }
 
-function useTall() {
-  const q = '(max-aspect-ratio: 4/5)'
+function useTall(q = '(max-aspect-ratio: 4/5)') {
   const [tall, set] = useState(() => matchMedia(q).matches)
-  useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
+  useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [q])
   return tall
 }
 
@@ -127,38 +129,6 @@ function Hero({ onTeaser }) {
   )
 }
 
-// Each cargo that arrives puts up the next house.
-const NEEDS = [['passengers', 'Passengers'], ['mail', 'Mail'], ['coal', 'Coal'], ['lumber', 'Lumber'], ['goods', 'Goods'], ['food', 'Food']]
-function Need({ p, i, id, name }) {
-  const a = 0.08 + i * 0.135, b = a + 0.06, c = b + 0.09
-  const line = useTransform(p, [a, b], [0, 1])
-  const pop = useTransform(p, [b - 0.015, b + 0.015, b + 0.04], [0.62, 1.2, 1])
-  const lit = useTransform(p, [b - 0.015, b + 0.01], [0.22, 1])
-  const rise = useTransform(p, [b, c], [100, 0])
-  const clipPath = useTransform(rise, v => `inset(${v}% 0 0 0)`)
-  return (
-    <li>
-      <div className="plot">
-        <img src="./img/town/empty.webp" width="600" height="833" alt="" />
-        <motion.img style={{ clipPath }} src={`./img/town/t${i}.webp`} width="600" height="833" alt="" />
-      </div>
-      <div className="stop"><motion.i style={{ scaleX: line }} /><motion.img style={{ scale: pop, opacity: lit }} src={`./img/cargo/${id}.webp`} width="256" height="256" alt={name} /></div>
-    </li>
-  )
-}
-function Needs() {
-  const ref = useRef(null)
-  const p = useStage(ref)
-  return (
-    <section className="scene needs" ref={ref}>
-      <div className="stage">
-        <h2>Bring it. The town grows.</h2>
-        <ul>{NEEDS.map(([id, name], i) => <Need key={id} p={p} i={i} id={id} name={name} />)}</ul>
-      </div>
-    </section>
-  )
-}
-
 const RIDE = ['Lay every metre of track', 'Put a train on it', 'Follow it all the way']
 /** A real video here: it starts by itself once it is on screen and stops when it leaves. */
 function Ride() {
@@ -248,7 +218,7 @@ function Seasons() {
   )
 }
 
-export const SHOTS = [
+const SHOTS = [
   ['build', 'Build', HammerIcon, 'Building railway track'],
   ['routes', 'Run', PathIcon, 'The list of routes with their profit'],
   ['chains', 'Plan', MapTrifoldIcon, 'The map of cargo chains'],
@@ -282,6 +252,10 @@ function Shots() {
       </div>
     </section>
   )
+}
+
+function ShotsSlot() {
+  return useTall('(max-width: 767px) and (max-aspect-ratio: 1/1)') ? <ShotsStack shots={SHOTS} /> : <Shots />
 }
 
 const MAPS = [['ukr', 'Ukraine', 1200, 767], ['pol', 'Poland', 1200, 1090], ['deu', 'Germany', 933, 1200]]
@@ -372,11 +346,11 @@ export default function App() {
       <main>
         <Hero onTeaser={open} />
         <MiniSlot />
-        <Needs />
+        <CargoPile />
         <Ride />
         <GarageSlot />
         <City />
-        <Shots />
+        <ShotsSlot />
         <Seasons />
         <Maps />
         <End onTeaser={open} />

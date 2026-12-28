@@ -59,16 +59,6 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .beat.right p{margin-left:auto}
 .city .beat{max-width:34vw}
 
-.needs{height:420vh}
-.needs .stage{display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,28px);padding:72px var(--pad) 3vh}
-.needs h2{text-align:center}
-.needs ul{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);width:100%;max-width:1680px;margin:0 auto}
-.plot{position:relative;margin-top:-22%}
-.plot img{width:100%;height:auto}.plot img+img{position:absolute;inset:0}
-.stop{position:relative;display:grid;place-items:center;margin-top:clamp(10px,2.4vh,30px)}
-.stop::before,.stop i{content:"";position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;background:#2b2426}
-.stop i{background:var(--red);transform-origin:0 50%}
-.stop img{position:relative;width:min(56%,128px);height:auto}
 
 .ride{height:150vh;margin-bottom:12vh}
 .ride .stage{will-change:clip-path}
@@ -139,8 +129,6 @@ footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
 .close svg{width:22px;height:22px}
 
 @media (max-width:767px) and (max-aspect-ratio:1/1){
-  .needs .stage{padding-bottom:calc(3vh + var(--bar))}.needs ul{max-width:max(250px,calc((100svh - 190px)*.72))}
-  .needs ul{grid-template-columns:repeat(3,1fr);row-gap:3vh}.plot{margin-top:-30%}.needs li:nth-child(n+4) .plot{margin-top:0}.stop img{width:74%}
   body{font-size:17px}
   .nav{height:64px}.nav img{height:44px}.nav .link{display:none}
   .hero{height:460vh}
@@ -154,8 +142,6 @@ footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
   .garage{height:760vh}.garage-copy{top:84px}.era{top:auto;bottom:24vh;right:auto;left:var(--pad);font-size:44vw;opacity:0}
   .paints{left:var(--pad);right:auto;bottom:calc(112px + var(--bar))}.plate{bottom:calc(20px + var(--bar));right:var(--pad)}
   .season-name{bottom:calc(20px + var(--bar))}
-  .track figure{width:86vw}.track h2{font-size:19vw}
-  .track img{height:62vh;object-fit:cover;object-position:0 0}
   .country{grid-column:1/-1!important;margin-top:0!important}.country+.country{margin-top:7vh!important}
   .country figcaption{margin-top:8px}
   .end{grid-template-columns:1fr}
@@ -169,13 +155,12 @@ footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
   .actions{margin-top:16px;flex-wrap:nowrap}.actions .btn{height:46px}
   .date b,.bigyear{font-size:34svh}
   .date,.beat,.bigyear,.season-name,.plate,.paints{bottom:calc(16px + var(--bar))}
-  .needs .stage{padding:60px var(--pad) calc(8px + var(--bar))}.needs ul{max-width:calc((100svh - 130px)*2.9)}
   .garage-copy{top:66px}.garage-copy h2{font-size:26px;max-width:none}.plate{padding:10px 16px;min-width:0}.plate b{font-size:22px}.plate span{font-size:15px}
   .track{padding-top:56px}.track figure{width:92svh}.track figcaption{margin-top:10px}.track figcaption b{font-size:24px}.track figcaption svg{width:30px;height:30px}
   .season-name{font-size:34svh}
   .maps{padding-top:80px}.countries{max-width:150svh;margin-inline:auto}
 }
 @media (prefers-reduced-motion:reduce){
-  .hero,.needs,.seasons{height:260vh}.city{height:100vh}
+  .hero,.seasons{height:260vh}.city{height:100vh}
   *{transition-duration:.01ms!important}
 }
