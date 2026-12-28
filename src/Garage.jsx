@@ -158,8 +158,8 @@ export default function Garage({ progress }) {
         <h2>From one old bus to a fleet</h2>
       </div>
       <div className="plate" aria-live="polite">
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.div key={f.file} initial={{ y: 26, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -26, opacity: 0 }} transition={{ duration: 0.28 }}><b>{f.name}</b><span>{f.kind}</span></motion.div>
+          <AnimatePresence initial={false} mode="wait">
+            <motion.div key={f.file} initial={{ y: 26, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -26, opacity: 0 }} transition={{ duration: 0.13 }}><b>{f.name}</b><span>{f.kind}</span></motion.div>
           </AnimatePresence>
         </div>
       <fieldset className="paints"><legend>Company colour</legend>

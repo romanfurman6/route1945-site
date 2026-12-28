@@ -10,7 +10,7 @@
 .shots.free .stage{position:static;overflow-x:auto}
 
 /* one accent (red), one radius (6 px), one theme. Layers: 1 picture, 2 text, 5 nav, 10 teaser */
-:root{--bg:#141112;--cream:#fff3dc;--soft:rgba(255,243,220,.76);--line:rgba(255,243,220,.16);--red:#be343a;--r:6px;--pad:clamp(20px,4.4vw,72px);
+:root{--bar:calc(100lvh - 100svh);/* what a phone browser's own bars can cover */--bg:#141112;--cream:#fff3dc;--soft:rgba(255,243,220,.76);--line:rgba(255,243,220,.16);--red:#be343a;--r:6px;--pad:clamp(20px,4.4vw,72px);
   --cond:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--body:'Barlow',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
@@ -103,7 +103,8 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .track figcaption svg{width:44px;height:44px;color:var(--cream)}
 
 .seasons{height:520vh}
-.season-name{position:absolute;z-index:2;left:var(--pad);bottom:clamp(16px,3vh,40px);overflow:hidden;font:800 clamp(92px,18vw,320px)/.95 var(--cond);text-transform:uppercase;letter-spacing:-.02em;color:#fff8ea;text-shadow:0 2px 30px rgba(20,17,18,.45)}
+.season-name{position:absolute;z-index:2;left:var(--pad);bottom:clamp(16px,3vh,40px);overflow:hidden;font:800 clamp(92px,18vw,320px)/.95 var(--cond);text-transform:uppercase;letter-spacing:-.02em;color:#fff8ea}
+.seasons .stage::after{content:'';position:absolute;z-index:1;inset:60% 0 0;pointer-events:none;background:linear-gradient(to top,rgba(20,17,18,.62),transparent)}
 .season-name span{display:block}
 
 .maps{padding:clamp(110px,20vh,220px) var(--pad) 8vh;overflow:clip}
@@ -149,7 +150,8 @@ footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
   .hero .date b{font-size:44vw}.bigyear{font-size:41vw}
   .top-shade{display:block;height:46%;bottom:auto;background:linear-gradient(180deg,rgba(20,17,18,.88) 12%,rgba(20,17,18,0));pointer-events:none}
   .garage{height:760vh}.garage-copy{top:84px}.era{top:auto;bottom:24vh;right:auto;left:var(--pad);font-size:44vw;opacity:0}
-  .paints{left:var(--pad);right:auto;bottom:112px}.plate{bottom:20px;right:var(--pad)}
+  .paints{left:var(--pad);right:auto;bottom:calc(112px + var(--bar))}.plate{bottom:calc(20px + var(--bar));right:var(--pad)}
+  .season-name{bottom:calc(20px + var(--bar))}
   .track figure{width:86vw}.track h2{font-size:19vw}
   .track img{height:62vh;object-fit:cover;object-position:0 0}
   .country{grid-column:1/-1!important;margin-top:0!important}.country+.country{margin-top:7vh!important}

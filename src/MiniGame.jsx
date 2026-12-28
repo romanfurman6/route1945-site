@@ -190,7 +190,9 @@ function world(el, on) {
     const yaw = tall ? -1.27 : -.3, el2 = tall ? .86 : .72, dir = new T.Vector3(Math.sin(yaw) * Math.cos(el2), Math.sin(el2), Math.cos(yaw) * Math.cos(el2))
     cam.position.copy(dir).multiplyScalar(1000); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
     const c = [-1, 1].flatMap(a => [-1, 1].map(b => new T.Vector3(a * (W * M / 2 + 4), 0, b * (H * M / 2 + 4)))), t = Math.tan(cam.fov * Math.PI / 360)
-    const box = tall ? { x: 1.3, y0: -.7, y1: .66 } : { x: .97, y0: -.97, y1: .86 }
+    // on a phone the board keeps clear of the title above and the buttons below, whatever the browser's bars leave
+    const edge = q => el.parentElement.querySelector(q).getBoundingClientRect(), top0 = el.getBoundingClientRect().top
+    const box = tall ? { x: 1.3, y0: 1 - 2 * (edge('.mini-date').top - top0 - 6) / h, y1: 1 - 2 * (edge('.mini-copy').bottom - top0 + h * .035) / h } : { x: .97, y0: -.97, y1: .86 }
     let lo = 200, hi = 2200
     const fit = d => { cam.position.copy(dir).multiplyScalar(d); cam.updateMatrixWorld(); const q = c.map(p => p.clone().project(cam)); return Math.max(...q.map(p => Math.abs(p.x))) < box.x && Math.max(...q.map(p => p.y)) - Math.min(...q.map(p => p.y)) < box.y1 - box.y0 }
     for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; fit(m) ? hi = m : lo = m }
