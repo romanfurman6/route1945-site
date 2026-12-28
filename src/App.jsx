@@ -264,7 +264,8 @@ function Shots() {
           <h2>You run<br />the company</h2>
           {SHOTS.map(([id, t, Icon, d]) => (
             <figure key={id}>
-              <img src={`./img/ui_${id}.webp`} width="1920" height="1080" alt={`${d} in Route 1945`} loading="lazy" />
+              <img src={`./img/ui_${id}.webp`} srcSet={`./img/ui_${id}.webp 2400w, ./img/ui_${id}_4k.webp 3840w`}
+                sizes="(max-width: 767px) and (max-aspect-ratio: 1/1) 111vh, min(78vw, 124vh)" width="1920" height="1080" alt={`${d} in Route 1945`} loading="lazy" />
               <figcaption><Icon weight="fill" /><b>{t}</b></figcaption>
             </figure>
           ))}
