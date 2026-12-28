@@ -285,7 +285,7 @@ function Country({ id, name, w, h, i }) {
   return (
     <figure className={`country ${id}`} ref={ref}>
       <motion.img style={{ rotateX, rotateZ, y }} width={w} height={h} src={`./img/map_${id}.webp`} alt={`Map of ${name} in the game, seen from above`} loading="lazy" />
-      <figcaption>{name}</figcaption>
+      <motion.figcaption style={{ y }}>{name}</motion.figcaption>
     </figure>
   )
 }
