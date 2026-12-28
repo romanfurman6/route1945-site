@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
-import { PlayIcon, XIcon, ArrowUpRightIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, ChartLineUpIcon, HammerIcon, MapTrifoldIcon, PathIcon, PlayIcon, StrategyIcon, XIcon } from '@phosphor-icons/react'
 import { siDiscord, siInstagram, siSteam, siThreads, siX, siYoutube } from 'simple-icons'
 import { useSequence } from './useSequence.js'
 import { SOCIALS, STEAM_URL } from './config.js'
@@ -126,18 +126,34 @@ function Hero({ onTeaser }) {
   )
 }
 
-function Word({ p, a, b, children }) {
-  const opacity = useTransform(p, [a, b], [0.14, 1])
-  return <motion.span style={{ opacity }}>{children} </motion.span>
-}
-
-function Pitch() {
-  const ref = useRef(null)
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 85%', 'end 55%'] })
-  const words = 'Every town on the map wants something from you. A bus stop first. Then mail, coal for the power plant, lumber, goods, food. Bring it and the town grows, house by house. Forget it and it stays small.'.split(' ')
+// Each cargo that arrives puts up the next house.
+const NEEDS = [['passengers', 'Passengers'], ['mail', 'Mail'], ['coal', 'Coal'], ['lumber', 'Lumber'], ['goods', 'Goods'], ['food', 'Food']]
+function Need({ p, i, id, name }) {
+  const a = 0.08 + i * 0.135, b = a + 0.06, c = b + 0.09
+  const line = useTransform(p, [a, b], [0, 1])
+  const pop = useTransform(p, [b - 0.015, b + 0.015, b + 0.04], [0.62, 1.2, 1])
+  const lit = useTransform(p, [b - 0.015, b + 0.01], [0.22, 1])
+  const rise = useTransform(p, [b, c], [100, 0])
+  const clipPath = useTransform(rise, v => `inset(${v}% 0 0 0)`)
   return (
-    <section className="pitch">
-      <p ref={ref}>{words.map((w, i) => <Word key={i} p={p} a={i / words.length} b={(i + 3) / words.length}>{w}</Word>)}</p>
+    <li>
+      <div className="plot">
+        <img src="./img/town/empty.webp" width="600" height="833" alt="" />
+        <motion.img style={{ clipPath }} src={`./img/town/t${i}.webp`} width="600" height="833" alt="" />
+      </div>
+      <div className="stop"><motion.i style={{ scaleX: line }} /><motion.img style={{ scale: pop, opacity: lit }} src={`./img/cargo/${id}.webp`} width="256" height="256" alt={name} /></div>
+    </li>
+  )
+}
+function Needs() {
+  const ref = useRef(null)
+  const p = useStage(ref)
+  return (
+    <section className="scene needs" ref={ref}>
+      <div className="stage">
+        <h2>Bring it. The town grows.</h2>
+        <ul>{NEEDS.map(([id, name], i) => <Need key={id} p={p} i={i} id={id} name={name} />)}</ul>
+      </div>
     </section>
   )
 }
@@ -153,9 +169,9 @@ function Ride() {
       <motion.div className="stage" style={{ clipPath: clip }}>
         <Sequence name="train" progress={film} still={0.12} />
         <div className="fill side-shade" />
-        <Beat p={p} from={0.04} to={0.34} title="Lay every metre of track" className="left">Curves, slopes, bridges, tunnels and signals, placed by hand.</Beat>
-        <Beat p={p} from={0.36} to={0.66} title="Put a train on it" className="left">Pick the engine, pick the wagons, give it an order.</Beat>
-        <Beat p={p} from={0.68} to={1} title="Follow it all the way" className="left">Coal reaches the power plant and the town gets its light.</Beat>
+        <Beat p={p} from={0.04} to={0.34} title="Lay every metre of track" className="left" />
+        <Beat p={p} from={0.36} to={0.66} title="Put a train on it" className="left" />
+        <Beat p={p} from={0.68} to={1} title="Follow it all the way" className="left" />
       </motion.div>
     </section>
   )
@@ -177,7 +193,7 @@ function City() {
         <div className="fill foot-shade" />
         <div className="fill top-shade" />
         <motion.div className="bigyear" style={{ scale: size }} aria-hidden="true" ref={year}>{reduce ? 2000 : 1950}</motion.div>
-        <Beat p={p} from={0.03} to={1.1} title="One town, fifty years" className="right">Everything in it was built because something arrived.</Beat>
+        <Beat p={p} from={0.03} to={1.1} title="One town, fifty years" className="right" />
       </div>
     </section>
   )
@@ -212,11 +228,11 @@ function Seasons() {
 }
 
 const SHOTS = [
-  ['build', 'Build', 'Roads, rail and terrain from one bar at the bottom.'],
-  ['routes', 'Run', 'Every route with its cargo, load and profit.'],
-  ['chains', 'Plan', 'See who needs what, and who already brings it.'],
-  ['company', 'Compete', 'Rival companies pick their own lines and build their own railways.'],
-  ['exchange', 'Own', 'Buy into a rival, collect dividends, take control.'],
+  ['build', 'Build', HammerIcon, 'Building railway track'],
+  ['routes', 'Run', PathIcon, 'The list of routes with their profit'],
+  ['chains', 'Plan', MapTrifoldIcon, 'The map of cargo chains'],
+  ['company', 'Compete', StrategyIcon, 'A rival company'],
+  ['exchange', 'Own', ChartLineUpIcon, 'The stock exchange'],
 ]
 function Shots() {
   const ref = useRef(null), track = useRef(null)
@@ -234,10 +250,10 @@ function Shots() {
       <div className="stage">
         <motion.div className="track" ref={track} style={reduce ? undefined : { x }}>
           <h2>You run<br />the company</h2>
-          {SHOTS.map(([id, t, d]) => (
+          {SHOTS.map(([id, t, Icon, d]) => (
             <figure key={id}>
-              <img src={`./img/ui_${id}.webp`} width="1920" height="1080" alt={`Route 1945 screenshot: ${d}`} loading="lazy" />
-              <figcaption><b>{t}</b><span>{d}</span></figcaption>
+              <img src={`./img/ui_${id}.webp`} width="1920" height="1080" alt={`${d} in Route 1945`} loading="lazy" />
+              <figcaption><Icon weight="fill" /><b>{t}</b></figcaption>
             </figure>
           ))}
         </motion.div>
@@ -265,7 +281,6 @@ function Maps() {
   return (
     <section className="maps">
       <h2>Rebuild a real country</h2>
-      <p>Real borders, real rivers, real mountains. Or roll a new world every time.</p>
       <div className="countries">{MAPS.map(([id, name, w, h], i) => <Country key={id} id={id} name={name} w={w} h={h} i={i} />)}</div>
     </section>
   )
@@ -283,7 +298,6 @@ function End({ onTeaser }) {
       </button>
       <div className="follow">
         <h2>Come along</h2>
-        <p>We post the game as we build it.</p>
         <SteamButton />
         <ul>
           {SOCIALS.map(s => (
@@ -328,7 +342,7 @@ export default function App() {
       <Nav onTeaser={open} />
       <main>
         <Hero onTeaser={open} />
-        <Pitch />
+        <Needs />
         <Ride />
         <GarageSlot />
         <City />
