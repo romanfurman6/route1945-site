@@ -68,7 +68,7 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .stop{position:relative;display:grid;place-items:center;margin-top:clamp(10px,2.4vh,30px)}
 .stop::before,.stop i{content:"";position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;background:#2b2426}
 .stop i{background:var(--red);transform-origin:0 50%}
-.stop img{position:relative;width:min(62%,150px);height:auto}
+.stop img{position:relative;width:min(56%,128px);height:auto}
 
 .ride{height:520vh;margin-bottom:12vh}
 .ride .stage{will-change:clip-path}

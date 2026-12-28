@@ -11,7 +11,7 @@ function picture(blob, at, size) {
 /**
  * Draws a filmed sequence on a canvas, one frame for each value of `progress` (a motion value, 0 to 1).
  * Files load once the section comes near; only a few decoded frames stay in memory.
- * `blend` fades between neighbours, for sequences filmed with a still camera.
+ * `blend` fades one frame into the next, for sequences filmed with a still camera.
  */
 export function useSequence(canvasRef, { name, progress, blend = false, still = null }) {
   const { count, packs } = SEQUENCES[name]
@@ -28,20 +28,19 @@ export function useSequence(canvasRef, { name, progress, blend = false, still = 
       }
       return -1
     }
+    let layers = 0
     const draw = () => {
       raf = 0
-      const base = Math.floor(wanted), a = nearest(blend ? base : Math.round(wanted))
+      const a = nearest(Math.round(wanted))
       if (a < 0) return
-      const f = Math.min(1, Math.max(0, (wanted - base - 0.3) / 0.4))   // mostly one clean frame, a short fade between two
-      const mix = blend && a === base && bitmaps.has(base + 1) ? f * f * (3 - 2 * f) : 0
-      const key = a + mix
-      if (key === drawn) return
-      drawn = key
       const bm = bitmaps.get(a)
-      if (canvas.width !== bm.width) { canvas.width = bm.width; canvas.height = bm.height }
-      ctx.globalAlpha = 1
+      if (canvas.width !== bm.width) { canvas.width = bm.width; canvas.height = bm.height; drawn = -1 }
+      if (a !== drawn) { layers = blend && drawn >= 0 ? 7 : 0; drawn = a } else if (!layers) return
+      else layers--
+      // a new frame fades in over a few screen refreshes and always ends whole, so nothing stays half there
+      ctx.globalAlpha = layers ? 0.34 : 1
       ctx.drawImage(bm, 0, 0)
-      if (mix > 0.02) { ctx.globalAlpha = mix; ctx.drawImage(bitmaps.get(base + 1), 0, 0) }
+      if (layers) ask()
       canvas.dataset.ready = '1'
     }
     const ask = () => { if (!raf) raf = requestAnimationFrame(draw) }
@@ -52,7 +51,7 @@ export function useSequence(canvasRef, { name, progress, blend = false, still = 
         pending.delete(i)
         if (!alive) return bm.close()
         bitmaps.set(i, bm)
-        if (bitmaps.size > 26) {   // drop the frames furthest from the one on screen
+        if (bitmaps.size > 18) {   // drop the frames furthest from the one on screen
           const far = [...bitmaps.keys()].sort((p, q) => Math.abs(q - wanted) - Math.abs(p - wanted))[0]
           bitmaps.get(far).close(); bitmaps.delete(far)
         }
@@ -62,7 +61,7 @@ export function useSequence(canvasRef, { name, progress, blend = false, still = 
     const seek = p => {
       wanted = Math.min(count - 1, Math.max(0, p * (count - 1)))
       const c = Math.round(wanted)
-      for (let d = 0; d <= 8; d++) { decode(c + d); decode(c - d) }
+      for (let d = 0; d <= 6; d++) { decode(c + d); decode(c - d) }
       if (!blobs[c]) { for (let d = 1; d < count; d++) if (blobs[c - d] || blobs[c + d]) { decode(c - d); decode(c + d); break } }
       ask()
     }
