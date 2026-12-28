@@ -6,6 +6,7 @@ import { useSequence } from './useSequence.js'
 import { SOCIALS, STEAM_URL } from './config.js'
 
 const Garage = lazy(() => import('./Garage.jsx'))
+const MiniGame = lazy(() => import('./MiniGame.jsx'))
 const ICONS = { discord: siDiscord, youtube: siYoutube, x: siX, instagram: siInstagram, threads: siThreads, steam: siSteam }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const EASE = [0.16, 1, 0.3, 1]
@@ -158,20 +159,31 @@ function Needs() {
   )
 }
 
+const RIDE = ['Lay every metre of track', 'Put a train on it', 'Follow it all the way']
+/** A real video here: it starts by itself once it is on screen and stops when it leaves. */
 function Ride() {
-  const ref = useRef(null)
+  const ref = useRef(null), film = useRef(null)
+  const tall = useTall(), reduce = useReducedMotion()
+  const seen = useInView(ref, { amount: 0.3 }), near = useInView(ref, { margin: '100% 0px', once: true })
+  const [line, setLine] = useState(0)
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] })
-  const p = useStage(ref)
   const clip = useTransform(enter, v => `inset(${(1 - v) * 14}% ${(1 - v) * 18}% round 6px)`)
-  const film = useTransform(p, [0, 1], [0, 1])
+  const name = `./media/train_${tall ? 'p' : 'l'}`
+  useEffect(() => {
+    const v = film.current
+    if (reduce || !near) return
+    if (seen) v.play().catch(() => {})
+    else v.pause()
+  }, [seen, near, reduce, name])
   return (
-    <section className="scene ride" ref={ref}>
+    <section className="ride" ref={ref}>
       <motion.div className="stage" style={{ clipPath: clip }}>
-        <Sequence name="train" progress={film} still={0.12} />
+        <video key={name} ref={film} className="fill" src={near ? `${name}.mp4` : undefined} poster={`${name}.webp`} muted loop playsInline preload="auto" aria-hidden="true"
+          onTimeUpdate={e => setLine(Math.min(2, Math.floor(e.target.currentTime / (e.target.duration || 1) * 3)))} />
         <div className="fill side-shade" />
-        <Beat p={p} from={0.04} to={0.34} title="Lay every metre of track" className="left" />
-        <Beat p={p} from={0.36} to={0.66} title="Put a train on it" className="left" />
-        <Beat p={p} from={0.68} to={1} title="Follow it all the way" className="left" />
+        <AnimatePresence initial={false} mode="wait">
+          <motion.div key={line} className="beat left" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ duration: 0.32, ease: EASE }}><h2>{RIDE[line]}</h2></motion.div>
+        </AnimatePresence>
       </motion.div>
     </section>
   )
@@ -333,6 +345,13 @@ function GarageSlot() {
   return <section className="scene garage" ref={ref}>{near && <Suspense fallback={null}><Garage progress={p} /></Suspense>}</section>
 }
 
+function MiniSlot() {
+  const ref = useRef(null)
+  const near = useInView(ref, { margin: '100% 0px', once: true })
+  const cta = STEAM_URL ? <SteamButton /> : <a className="btn red" href={SOCIALS[0].url} target="_blank" rel="noopener"><Brand id="discord" />Join Discord</a>
+  return <div className="mini-slot" ref={ref}>{near && <Suspense fallback={null}><MiniGame cta={cta} /></Suspense>}</div>
+}
+
 export default function App() {
   const [teaser, setTeaser] = useState(false)
   const open = () => setTeaser(true)
@@ -342,6 +361,7 @@ export default function App() {
       <Nav onTeaser={open} />
       <main>
         <Hero onTeaser={open} />
+        <MiniSlot />
         <Needs />
         <Ride />
         <GarageSlot />

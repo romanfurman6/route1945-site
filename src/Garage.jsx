@@ -4,7 +4,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
-// A convoy of the game's own models on one road. The page's scroll drives it: the camera walks along, the wheels turn.
+// A convoy of the game's own models on one road. The page's scroll drives it: the camera walks along it.
 const FLEET = [
   { file: 'oldbus', name: 'Old Bus', kind: 'The one the war left you', era: '1945' },
   { file: 'moraine', name: 'Kranholm Moraine', kind: 'Coal truck with a trailer', era: '1950s' },
@@ -52,11 +52,11 @@ export default function Garage({ progress }) {
     el.appendChild(r.domElement)
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 260)
     scene.add(new T.HemisphereLight('#ffffff', '#a9b48f', 2.1))
-    const sun = new T.DirectionalLight('#fff1da', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.04
-    Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 90 }); scene.add(sun, sun.target)
+    const sun = new T.DirectionalLight('#fff1da', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(8192, 2048); sun.shadow.normalBias = 0.05
+    scene.add(sun, sun.target)
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     const cars = [], liveries = []
-    let alive = true, raf = 0, visible = true, spin = 0, drag = 0, dragTo = 0, last = 0, now = -1
+    let alive = true, raf = 0, visible = true, drag = 0, dragTo = 0, now = -1
 
     const fit = gltf => {
       const g = gltf.scene
@@ -73,12 +73,10 @@ export default function Garage({ progress }) {
       const c = b.getCenter(new T.Vector3()), size = b.getSize(new T.Vector3())
       inner.position.set(-c.x, -b.min.y, -c.z)
       const holder = new T.Group(); holder.add(inner)
-      const wheels = []
       body.traverse(o => {
-        if (/^(wheel|driving_wheel|driving wheel)/i.test(o.name) && !/^(wheel|driving)/i.test(o.parent.name)) wheels.push(o)
         if (/^livery/i.test(o.name)) o.traverse(q => { if (q.isMesh) { q.material = q.material.clone(); liveries.push(q.material) } })
       })
-      cars[i] = { holder, wheels, len: size.x, f, axis: f.lying ? 'y' : 'z' }
+      cars[i] = { holder, len: size.x, f }
       return size
     }
     const trees = async len => {
@@ -91,11 +89,20 @@ export default function Garage({ progress }) {
         scene.add(t)
       }
     }
-    Promise.all(FLEET.map(load)).then(() => {
+    Promise.all(FLEET.map(load)).then(async () => {
       if (!alive) return
       let x = 0
       cars.forEach((c, i) => { c.x = x + c.len / 2; x += c.len + GAP; c.holder.position.set(c.x, c.f.rail ? 0.365 : 0.08, c.f.rail ? RAIL_Z : 0.1); scene.add(c.holder) })
-      scene.add(ground(x)); trees(x)
+      scene.add(ground(x)); await trees(x)
+      if (!alive) return
+      // The world stands still, so its shadows are drawn once, for the whole road: nothing crawls while the camera moves.
+      const half = x / 2 + 34
+      sun.position.set(x / 2 - 4 + 16, 30, 22); sun.target.position.set(x / 2 - 4, 0, 0)
+      Object.assign(sun.shadow.camera, { left: -half, right: half, top: 24, bottom: -24, near: 1, far: 110 }); sun.shadow.camera.updateProjectionMatrix()
+      cam.position.set(x / 2, 60, 200); cam.lookAt(x / 2, 0, 0)
+      await r.compileAsync(scene, cam)   // no hitch when the section comes up
+      if (!alive) return
+      r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true
       api.current = { cars, liveries }; el.dataset.ready = '1'; ask()
     })
 
@@ -104,16 +111,13 @@ export default function Garage({ progress }) {
       raf = 0
       if (!api.current || !visible) return
       const n = cars.length - 1, t = Math.min(1, Math.max(0, (progress.get() - 0.03) / 0.94)) * n
-      const i = Math.min(n - 1, Math.floor(t)), k = t - i, e = k * k * k * (k * (k * 6 - 15) + 10)   // rests on each vehicle, hurries between
-      const a = cars[i], b = cars[i + 1], x = lerp(a.x, b.x, e), z = lerp(a.holder.position.z, b.holder.position.z, e), len = lerp(a.len, b.len, e)
+      const i = Math.min(n - 1, Math.floor(t)), k = t - i, e = k - Math.sin(k * 2 * Math.PI) * 0.11   // slows down at each vehicle, never stops
+      const s = k * k * (3 - 2 * k), a = cars[i], b = cars[i + 1], x = lerp(a.x, b.x, e), z = lerp(a.holder.position.z, b.holder.position.z, s), len = lerp(a.len, b.len, s)
       drag += (dragTo - drag) * 0.14
       const tall = cam.aspect < 0.9, away = (tall ? 3.1 / Math.min(1, cam.aspect * 1.6) : 2.25) * (len * 0.75 + 9)
-      const yaw = 0.72 + Math.sin(k * Math.PI) * 0.2 + drag, el2 = 0.19
+      const yaw = 0.72 + Math.sin(k * Math.PI) ** 2 * 0.16 + drag, el2 = 0.19
       cam.position.set(x + Math.sin(yaw) * Math.cos(el2) * away, 1.4 + Math.sin(el2) * away, z + Math.cos(yaw) * Math.cos(el2) * away)
       cam.lookAt(x + (tall ? 0 : -len * 0.1), tall ? 2 : 2.9, z)
-      sun.position.set(x + 16, 30, z + 22); sun.target.position.set(x, 0, z)
-      spin += (x - last) * 1.6; last = x
-      cars.forEach(c => c.wheels.forEach(w => { w.rotation[c.axis] = c.f.lying ? spin : -spin }))
       const cur = Math.round(i + e); if (cur !== now) { now = cur; setAt(cur) }
       r.render(scene, cam)
       if (Math.abs(dragTo - drag) > 0.001) ask()

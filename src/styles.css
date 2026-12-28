@@ -70,7 +70,7 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .stop i{background:var(--red);transform-origin:0 50%}
 .stop img{position:relative;width:min(56%,128px);height:auto}
 
-.ride{height:520vh;margin-bottom:12vh}
+.ride{height:150vh;margin-bottom:12vh}
 .ride .stage{will-change:clip-path}
 
 .garage{height:760vh}
@@ -157,6 +157,6 @@ footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
   .end{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
-  .hero,.needs,.ride,.city,.seasons{height:260vh}
+  .hero,.needs,.city,.seasons{height:260vh}
   *{transition-duration:.01ms!important}
 }
