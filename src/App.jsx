@@ -121,7 +121,7 @@ function Hero({ onTeaser }) {
         <motion.div className="fill foot-shade" style={{ opacity: dateIn }} />
         <motion.div className="fill top-shade" style={{ opacity: dateIn }} />
         <motion.div className="date" style={{ opacity: dateIn }} aria-hidden="true"><b ref={year}>1945</b><span ref={month}>July</span></motion.div>
-        <Beat p={p} from={0.17} to={0.38} title="Haul the rubble away" className="right" />
+        <Beat p={p} from={0.17} to={0.38} title="Clear the rubble" className="right" />
         <Beat p={p} from={0.4} to={0.64} title="Open the first bus line" className="right" />
         <Beat p={p} from={0.66} to={1} title="Watch the street come back" className="right" />
       </div>

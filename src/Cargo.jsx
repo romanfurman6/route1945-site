@@ -58,7 +58,7 @@ export function CargoPile() {
   }, [seen, reduce])
   return (
     <section className="pile" ref={box}>
-      <h2>If they need it, you haul it</h2>
+      <h2>If they need it, you bring it</h2>
       {near && PILE.map((id, i) => <img key={i} ref={e => { els.current[i] = e }} src={`./img/cargo/${id}.webp`} width="256" height="256" alt="" draggable="false" />)}
     </section>
   )
