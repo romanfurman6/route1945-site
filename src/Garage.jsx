@@ -3,10 +3,11 @@ import { AnimatePresence, motion, useMotionValueEvent } from 'motion/react'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { loadMetal, paintVehicle } from './vehiclePaint.js'
 
 // A convoy of the game's own models on one road. The page's scroll drives it: the camera walks along it.
 const FLEET = [
-  { file: 'oldbus', name: 'Old Bus', kind: 'The one the war left you', era: '1945' },
+  { file: 'oldbus', name: 'Old Bus', kind: 'The one the war left you', era: '1945', age: 0.85 },
   { file: 'moraine', name: 'Kranholm Moraine', kind: 'Coal truck with a trailer', era: '1950s' },
   { file: 'tank', name: 'Kranholm Pony', kind: 'Steam engine', era: '1950s', rail: true, lying: true },
   { file: 'halny', name: 'Ostral Halny', kind: 'Timber truck', era: '1950s' },
@@ -55,7 +56,7 @@ export default function Garage({ progress }) {
     const sun = new T.DirectionalLight('#fff1da', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(8192, 2048); sun.shadow.normalBias = 0.05
     scene.add(sun, sun.target)
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    const cars = [], liveries = []
+    const cars = [], liveries = [], paintable = []
     let alive = true, raf = 0, visible = true, drag = 0, dragTo = 0, now = -1
 
     const fit = gltf => {
@@ -74,7 +75,7 @@ export default function Garage({ progress }) {
       inner.position.set(-c.x, -b.min.y, -c.z)
       const holder = new T.Group(); holder.add(inner)
       body.traverse(o => {
-        if (/^livery/i.test(o.name)) o.traverse(q => { if (q.isMesh) { q.material = q.material.clone(); liveries.push(q.material) } })
+        if (/^livery/i.test(o.name)) o.traverse(q => { if (q.isMesh) paintable.push(q) })
       })
       cars[i] = { holder, len: size.x, f }
       return size
@@ -89,10 +90,13 @@ export default function Garage({ progress }) {
         scene.add(t)
       }
     }
+    const metal = loadMetal('./models/metal.webp').catch(() => null)   // without it the paint stays plain
     Promise.all(FLEET.map(load)).then(async () => {
+      const detail = await metal
       if (!alive) return
       let x = 0
-      cars.forEach((c, i) => { c.x = x + c.len / 2; x += c.len + GAP; c.holder.position.set(c.x, c.f.rail ? 0.365 : 0.08, c.f.rail ? RAIL_Z : 0.1); scene.add(c.holder) })
+      cars.forEach((c, i) => { c.x = x + c.len / 2; x += c.len + GAP; c.holder.position.set(c.x, c.f.rail ? 0.365 : 0.08, c.f.rail ? RAIL_Z : 0.1); scene.add(c.holder); if (detail) paintVehicle(c.holder, { metal: detail, rail: !!c.f.rail, age: c.f.age ?? 0.1, own: i }) })
+      paintable.forEach(q => { if (!detail) q.material = q.material.clone(); liveries.push(q.material) })
       scene.add(ground(x)); await trees(x)
       if (!alive) return
       // The world stands still, so its shadows are drawn once, for the whole road: nothing crawls while the camera moves.
@@ -136,7 +140,7 @@ export default function Garage({ progress }) {
     return () => {
       alive = false; cancelAnimationFrame(raf); off(); ro.disconnect(); io.disconnect(); api.current = null
       removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
-      scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); [].concat(o.material).forEach(m => m.dispose()) } }); r.dispose(); r.domElement.remove()
+      scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); [].concat(o.material).forEach(m => m.dispose()) } }); metal.then(t => t?.dispose()); r.dispose(); r.domElement.remove()
     }
   }, [progress])
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { flushSync } from 'react-dom'
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRightIcon, ChartLineUpIcon, HammerIcon, MapTrifoldIcon, PathIcon, PlayIcon, StrategyIcon, XIcon } from '@phosphor-icons/react'
 import { siDiscord, siInstagram, siSteam, siThreads, siX, siYoutube } from 'simple-icons'
@@ -306,8 +307,9 @@ function End({ onTeaser }) {
   )
 }
 
-function Teaser({ onClose }) {
+function Teaser({ onClose, film }) {
   const box = useRef(null)
+  const [small] = useState(() => matchMedia('(max-width: 900px), (max-height: 500px)').matches)
   useEffect(() => {
     const before = document.activeElement
     const key = e => { if (e.key === 'Escape') onClose() }
@@ -316,7 +318,7 @@ function Teaser({ onClose }) {
   }, [onClose])
   return (
     <motion.div className="modal" role="dialog" aria-modal="true" aria-label="Teaser" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <motion.video src="./media/teaser.mp4" poster="./media/teaser-poster.webp" autoPlay controls playsInline initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ duration: 0.5, ease: EASE }} />
+      <motion.video ref={film} src={small ? './media/teaser-720.mp4' : './media/teaser.mp4'} poster="./media/teaser-poster.webp" preload="auto" controls playsInline initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ duration: 0.5, ease: EASE }} />
       <button className="close" ref={box} onClick={onClose} aria-label="Close"><XIcon weight="bold" /></button>
     </motion.div>
   )
@@ -338,7 +340,13 @@ function MiniSlot() {
 
 export default function App() {
   const [teaser, setTeaser] = useState(false)
-  const open = () => setTeaser(true)
+  const film = useRef(null)
+  // Started by hand inside the tap: phones refuse a video with sound that starts by itself (Low Power Mode, browsers inside apps).
+  const open = () => {
+    flushSync(() => setTeaser(true))
+    const v = film.current
+    v?.play().catch(e => { if (e.name === 'NotAllowedError') { v.muted = true; v.play().catch(() => {}) } })
+  }
   const [close] = useState(() => () => setTeaser(false))
   return (
     <>
@@ -355,7 +363,7 @@ export default function App() {
         <Maps />
         <End onTeaser={open} />
       </main>
-      <AnimatePresence>{teaser && <Teaser onClose={close} />}</AnimatePresence>
+      <AnimatePresence>{teaser && <Teaser onClose={close} film={film} />}</AnimatePresence>
     </>
   )
 }
