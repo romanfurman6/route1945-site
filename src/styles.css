@@ -123,8 +123,9 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .brand{width:28px;height:28px}.btn .brand{width:22px;height:22px}
 footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
 
-.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:rgba(14,11,12,.95)}
-.modal video{width:min(1360px,100%);max-height:86vh;border-radius:var(--r);background:#0c0a0b}
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;align-content:center;gap:12px;padding:24px;background:rgba(14,11,12,.95)}
+.modal video{width:min(1360px,100%,calc(82vh * 16 / 9));aspect-ratio:16/9;border-radius:var(--r);background:#0c0a0b}
+.credit{font-size:14px;color:var(--soft);text-align:center}.credit a{text-decoration:underline;text-underline-offset:3px}
 .close{position:absolute;top:18px;right:22px;width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r);background:var(--red)}
 .close svg{width:22px;height:22px}
 

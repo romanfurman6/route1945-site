@@ -72,7 +72,7 @@ function Nav({ onTeaser }) {
     <motion.header className="nav" initial={false} animate={{ y: on ? 0 : -90 }} transition={{ duration: 0.5, ease: EASE }} inert={!on}>
       <a href="#top" aria-label="Route 1945"><img src="./assets/wordmark.svg" alt="Route 1945" /></a>
       <nav>
-        <button className="link" onClick={onTeaser}>Watch teaser</button>
+        <button className="link" onClick={onTeaser}>Watch trailer</button>
         {STEAM_URL ? <SteamButton /> : <a className="btn red small" href={SOCIALS[0].url} target="_blank" rel="noopener"><Brand id="discord" />Join Discord</a>}
       </nav>
     </motion.header>
@@ -115,7 +115,7 @@ function Hero({ onTeaser }) {
           </motion.p>
           <motion.div className="actions" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.1, ease: EASE }}>
             <SteamButton />
-            <button className={STEAM_URL ? 'btn ghost' : 'btn red'} onClick={onTeaser}><PlayIcon weight="fill" />Watch teaser</button>
+            <button className={STEAM_URL ? 'btn ghost' : 'btn red'} onClick={onTeaser}><PlayIcon weight="fill" />Watch trailer</button>
             {!STEAM_URL && <a className="btn ghost" href={SOCIALS[0].url} target="_blank" rel="noopener"><Brand id="discord" />Join Discord</a>}
           </motion.div>
         </motion.div>
@@ -289,7 +289,7 @@ function End({ onTeaser }) {
   const scale = useTransform(scrollYProgress, [0, 1], [1.25, 1])
   return (
     <section className="end" ref={ref}>
-      <button className="teaser" onClick={onTeaser} aria-label="Watch the teaser">
+      <button className="teaser" onClick={onTeaser} aria-label="Watch the trailer">
         <motion.img style={{ scale }} src="./img/teaser.webp" alt="" loading="lazy" />
         <span><PlayIcon weight="fill" /></span>
       </button>
@@ -317,8 +317,9 @@ function Teaser({ onClose, film }) {
     return () => { removeEventListener('keydown', key); document.documentElement.style.overflow = ''; before?.focus?.() }
   }, [onClose])
   return (
-    <motion.div className="modal" role="dialog" aria-modal="true" aria-label="Teaser" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <motion.video ref={film} src={small ? './media/teaser-720.mp4' : './media/teaser.mp4'} poster="./media/teaser-poster.webp" preload="auto" controls playsInline initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ duration: 0.5, ease: EASE }} />
+    <motion.div className="modal" role="dialog" aria-modal="true" aria-label="Trailer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <motion.video ref={film} src={small ? './media/trailer-720.mp4' : './media/trailer.mp4'} poster="./media/trailer-poster.webp" preload="auto" controls playsInline initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ duration: 0.5, ease: EASE }} />
+      <p className="credit">Music: <a href="https://incompetech.com" target="_blank" rel="noopener">“Newer Wave” by Kevin MacLeod</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       <button className="close" ref={box} onClick={onClose} aria-label="Close"><XIcon weight="bold" /></button>
     </motion.div>
   )
