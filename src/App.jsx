@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRightIcon, ChartLineUpIcon, HammerIcon, MapTrifoldIcon, PathIcon, PlayIcon, StrategyIcon, XIcon } from '@phosphor-icons/react'
@@ -9,7 +9,6 @@ import ShotsStack from './ShotsStack.jsx'
 import './cargo.css'
 import { SOCIALS, STEAM_URL } from './config.js'
 
-const Garage = lazy(() => import('./Garage.jsx'))
 const ICONS = { discord: siDiscord, youtube: siYoutube, x: siX, instagram: siInstagram, threads: siThreads, steam: siSteam }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const EASE = [0.16, 1, 0.3, 1]
@@ -331,13 +330,6 @@ function Teaser({ onClose, film }) {
   )
 }
 
-function GarageSlot() {
-  const ref = useRef(null)
-  const near = useInView(ref, { margin: '120% 0px', once: true })
-  const p = useStage(ref)
-  return <section className="scene garage" ref={ref}>{near && <Suspense fallback={null}><Garage progress={p} /></Suspense>}</section>
-}
-
 export default function App() {
   const [teaser, setTeaser] = useState(false)
   const film = useRef(null)
@@ -355,7 +347,6 @@ export default function App() {
         <Hero onTeaser={open} />
         <CargoPile />
         <Ride />
-        <GarageSlot />
         <City />
         <ShotsSlot />
         <Seasons />
