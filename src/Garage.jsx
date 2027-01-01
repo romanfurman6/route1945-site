@@ -7,13 +7,13 @@ import { loadMetal, paintVehicle } from './vehiclePaint.js'
 
 // A convoy of the game's own models on one road. The page's scroll drives it: the camera walks along it.
 const FLEET = [
-  { file: 'oldbus', name: 'Old Bus', kind: 'The one the war left you', era: '1945', age: 0.85 },
+  { file: 'oldbus', name: 'Old Bus', kind: 'The one the war left you', era: '1945' },
   { file: 'moraine', name: 'Kranholm Moraine', kind: 'Coal truck with a trailer', era: '1950s' },
-  { file: 'tank', name: 'Kranholm Pony', kind: 'Steam engine', era: '1950s', rail: true, lying: true },
+  { file: 'tank', name: 'Kranholm Pony', kind: 'Steam engine', era: '1950s', rail: true },
   { file: 'halny', name: 'Ostral Halny', kind: 'Timber truck', era: '1950s' },
-  { file: 'sirocco', name: 'Ostral Sirocco', kind: 'Express steam engine', era: '1950s', rail: true, lying: true },
+  { file: 'sirocco', name: 'Ostral Sirocco', kind: 'Express steam engine', era: '1950s', rail: true },
   { file: 'libeccio', name: 'Ostral Libeccio', kind: 'Long-distance coach', era: '1950s' },
-  { file: 'mistral', name: 'Ostral Mistral', kind: 'Electric engine', era: '1960s', rail: true, lying: true },
+  { file: 'mistral', name: 'Ostral Mistral', kind: 'Electric engine', era: '1960s', rail: true },
   { file: 'tanker', name: 'Tolka Teamster', kind: 'Fuel tanker', era: '1970s' },
   { file: 'marshal', name: 'Tolka Marshal', kind: 'City bus', era: '1970s' },
 ]
@@ -68,7 +68,7 @@ export default function Garage({ progress }) {
       const body = fit(await loader.loadAsync(`./models/${f.file}.glb`))
       if (!alive) return
       if (f.file === 'oldbus') body.traverse(o => { if (/^Old[_ ]Bus(?!.*Clean)/.test(o.name) && !/Clean/.test(o.name)) o.visible = false })
-      const inner = new T.Group(); inner.add(body); if (f.lying) body.rotation.x = -Math.PI / 2
+      const inner = new T.Group(); inner.add(body)
       inner.updateMatrixWorld(true)
       const b = new T.Box3(); inner.traverseVisible(o => { if (o.isMesh) b.expandByObject(o) })
       const c = b.getCenter(new T.Vector3()), size = b.getSize(new T.Vector3())
@@ -95,7 +95,7 @@ export default function Garage({ progress }) {
       const detail = await metal
       if (!alive) return
       let x = 0
-      cars.forEach((c, i) => { c.x = x + c.len / 2; x += c.len + GAP; c.holder.position.set(c.x, c.f.rail ? 0.365 : 0.08, c.f.rail ? RAIL_Z : 0.1); scene.add(c.holder); if (detail) paintVehicle(c.holder, { metal: detail, rail: !!c.f.rail, age: c.f.age ?? 0.1, own: i }) })
+      cars.forEach((c, i) => { c.x = x + c.len / 2; x += c.len + GAP; c.holder.position.set(c.x, c.f.rail ? 0.365 : 0.08, c.f.rail ? RAIL_Z : 0.1); scene.add(c.holder); if (detail) paintVehicle(c.holder, { metal: detail, rail: !!c.f.rail, age: 0, own: i }) })
       paintable.forEach(q => { if (!detail) q.material = q.material.clone(); liveries.push(q.material) })
       scene.add(ground(x)); await trees(x)
       if (!alive) return
