@@ -51,7 +51,7 @@ export function useSequence(canvasRef, { name, progress, blend = false, still = 
         pending.delete(i)
         if (!alive) return bm.close()
         bitmaps.set(i, bm)
-        if (bitmaps.size > 18) {   // drop the frames furthest from the one on screen
+        if (bitmaps.size > 14) {   // drop the frames furthest from the one on screen
           const far = [...bitmaps.keys()].sort((p, q) => Math.abs(q - wanted) - Math.abs(p - wanted))[0]
           bitmaps.get(far).close(); bitmaps.delete(far)
         }

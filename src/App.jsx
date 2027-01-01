@@ -24,6 +24,13 @@ function useTall(q = '(max-aspect-ratio: 4/5)') {
   return tall
 }
 
+/** Which files fill the screen: p upright, l wide, x wide on a big or dense screen (4K files). Same rule as the preloads in index.html. */
+const BIG = '(min-width: 1921px), (min-width: 1280px) and (min-resolution: 2dppx)'
+function useSize(tall) {
+  const big = useTall(BIG)
+  return tall ? 'p' : big && !navigator.connection?.saveData ? 'x' : 'l'
+}
+
 /** Scroll progress through a tall section whose stage stays pinned, softened so a wheel click does not jump. */
 function useStage(ref) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
@@ -34,7 +41,7 @@ function Sequence({ name, progress, blend, still, eager }) {
   const tall = useTall()
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const id = `${name}_${tall ? 'p' : 'l'}`
+  const id = `${name}_${useSize(tall)}`
   useSequence(ref, { name: id, progress, blend, still: reduce ? still : null })
   return (
     <>
@@ -138,7 +145,7 @@ function Ride() {
   const [line, setLine] = useState(0)
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] })
   const clip = useTransform(enter, v => `inset(${(1 - v) * 14}% ${(1 - v) * 18}% round 6px)`)
-  const name = `./media/train_${tall ? 'p' : 'l'}`
+  const name = `./media/train_${useSize(tall)}`
   useEffect(() => {
     const v = film.current
     if (reduce || !near) return
@@ -164,7 +171,7 @@ function City() {
   const ref = useRef(null), film = useRef(null), year = useRef(null)
   const tall = useTall(), reduce = useReducedMotion()
   const seen = useInView(ref, { amount: 0.4 }), near = useInView(ref, { margin: '120% 0px', once: true })
-  const name = `city_${tall ? 'p' : 'l'}`
+  const name = `city_${useSize(tall)}`
   useEffect(() => {
     const v = film.current
     if (reduce || !near) return
@@ -191,7 +198,7 @@ function City() {
 }
 
 const SEASONS = ['spring', 'summer', 'autumn', 'winter']
-function Season({ p, i, tall }) {
+function Season({ p, i, size }) {
   const a = 0.06 + (i - 1) * 0.31, b = a + 0.24
   // a slanted edge that sweeps across the picture
   const clipPath = useTransform(p, v => {
@@ -202,7 +209,7 @@ function Season({ p, i, tall }) {
   const y = useTransform(p, i === 0 ? [a + 0.31, a + 0.55] : [a + 0.04, b, b + 0.07, b + 0.31], i === 0 ? ['0%', '-110%'] : ['110%', '0%', '0%', i === 3 ? '0%' : '-110%'])
   return (
     <>
-      <motion.img className="fill" style={i ? { clipPath } : undefined} src={`./img/${SEASONS[i]}${tall ? '_p' : ''}.webp`} alt={`The same sawmill and railway in ${SEASONS[i]}`} loading="lazy" />
+      <motion.img className="fill" style={i ? { clipPath } : undefined} src={`./img/${SEASONS[i]}${{ p: '_p', l: '', x: '_4k' }[size]}.webp`} alt={`The same sawmill and railway in ${SEASONS[i]}`} loading="lazy" />
       <div className="season-name"><motion.span style={{ y }}>{SEASONS[i]}</motion.span></div>
     </>
   )
@@ -210,17 +217,17 @@ function Season({ p, i, tall }) {
 function Seasons() {
   const ref = useRef(null)
   const p = useStage(ref)
-  const tall = useTall()
+  const size = useSize(useTall())
   return (
     <section className="scene seasons" ref={ref}>
-      <div className="stage">{SEASONS.map((s, i) => <Season key={s} p={p} i={i} tall={tall} />)}</div>
+      <div className="stage">{SEASONS.map((s, i) => <Season key={s} p={p} i={i} size={size} />)}</div>
     </section>
   )
 }
 
 const SHOTS = [
   ['build', 'Build', HammerIcon, 'Building railway track'],
-  ['routes', 'Run', PathIcon, 'The list of routes with their profit'],
+  ['routes', 'Run', PathIcon, 'A bus route with its profit and stops'],
   ['chains', 'Plan', MapTrifoldIcon, 'The map of cargo chains'],
   ['company', 'Compete', StrategyIcon, 'A rival company'],
   ['exchange', 'Invest', ChartLineUpIcon, 'The stock exchange'],
