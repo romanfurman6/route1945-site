@@ -7,15 +7,15 @@ import { loadMetal, paintVehicle } from './vehiclePaint.js'
 
 // A convoy of the game's own models on one road. The page's scroll drives it: the camera walks along it.
 const FLEET = [
-  { file: 'oldbus', name: 'Old Bus', kind: 'The one the war left you', era: '1945' },
-  { file: 'moraine', name: 'Kranholm Moraine', kind: 'Coal truck with a trailer', era: '1950s' },
-  { file: 'tank', name: 'Kranholm Pony', kind: 'Steam engine', era: '1950s', rail: true },
-  { file: 'halny', name: 'Ostral Halny', kind: 'Timber truck', era: '1950s' },
-  { file: 'sirocco', name: 'Ostral Sirocco', kind: 'Express steam engine', era: '1950s', rail: true },
-  { file: 'libeccio', name: 'Ostral Libeccio', kind: 'Long-distance coach', era: '1950s' },
-  { file: 'mistral', name: 'Ostral Mistral', kind: 'Electric engine', era: '1960s', rail: true },
-  { file: 'tanker', name: 'Tolka Teamster', kind: 'Fuel tanker', era: '1970s' },
-  { file: 'marshal', name: 'Tolka Marshal', kind: 'City bus', era: '1970s' },
+  { file: 'tinker', name: 'Tolka Rysy', kind: 'The old bus the war left you', era: '1930s' },
+  { file: 'moraine', name: 'Kranholm L25', kind: 'Coal truck with a trailer', era: '1950s' },
+  { file: 'tank', name: 'Kranholm S70', kind: 'Steam engine', era: '1950s', rail: true },
+  { file: 'halny', name: 'Ostral Jackdaw', kind: 'Timber truck', era: '1950s' },
+  { file: 'sirocco', name: 'Ostral Raven', kind: 'Express steam engine', era: '1950s', rail: true },
+  { file: 'libeccio', name: 'Ostral Albatross', kind: 'Long-distance coach', era: '1950s' },
+  { file: 'mistral', name: 'Ostral Peregrine', kind: 'Electric engine', era: '1960s', rail: true },
+  { file: 'tanker', name: 'Tolka Makalu', kind: 'Fuel tanker', era: '1970s' },
+  { file: 'marshal', name: 'Tolka Kazbek', kind: 'City bus', era: '1970s' },
 ]
 const PAINTS = [['#2fb59a', 'Green'], ['#d8433f', 'Red'], ['#e9a92c', 'Yellow'], ['#3f6fd1', 'Blue'], ['#8a5bc4', 'Purple']]
 const RAIL_Z = -6.4, GAP = 7
@@ -52,8 +52,8 @@ export default function Garage({ progress }) {
     r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap
     el.appendChild(r.domElement)
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 260)
-    scene.add(new T.HemisphereLight('#ffffff', '#a9b48f', 2.1))
-    const sun = new T.DirectionalLight('#fff1da', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(8192, 2048); sun.shadow.normalBias = 0.05
+    scene.add(new T.HemisphereLight('#a9b4ff', '#6d6a5c', 1.5))
+    const sun = new T.DirectionalLight('#ffa65c', 4); sun.castShadow = true; sun.shadow.mapSize.set(8192, 2048); sun.shadow.normalBias = 0.05
     scene.add(sun, sun.target)
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     const cars = [], liveries = [], paintable = []
@@ -67,7 +67,6 @@ export default function Garage({ progress }) {
     const load = async (f, i) => {
       const body = fit(await loader.loadAsync(`./models/${f.file}.glb`))
       if (!alive) return
-      if (f.file === 'oldbus') body.traverse(o => { if (/^Old[_ ]Bus(?!.*Clean)/.test(o.name) && !/Clean/.test(o.name)) o.visible = false })
       const inner = new T.Group(); inner.add(body)
       inner.updateMatrixWorld(true)
       const b = new T.Box3(); inner.traverseVisible(o => { if (o.isMesh) b.expandByObject(o) })
@@ -101,7 +100,7 @@ export default function Garage({ progress }) {
       if (!alive) return
       // The world stands still, so its shadows are drawn once, for the whole road: nothing crawls while the camera moves.
       const half = x / 2 + 34
-      sun.position.set(x / 2 - 4 + 16, 30, 22); sun.target.position.set(x / 2 - 4, 0, 0)
+      sun.position.set(x / 2 - 4 + 24, 17, 22); sun.target.position.set(x / 2 - 4, 0, 0)
       Object.assign(sun.shadow.camera, { left: -half, right: half, top: 24, bottom: -24, near: 1, far: 110 }); sun.shadow.camera.updateProjectionMatrix()
       cam.position.set(x / 2, 60, 200); cam.lookAt(x / 2, 0, 0)
       await r.compileAsync(scene, cam)   // no hitch when the section comes up

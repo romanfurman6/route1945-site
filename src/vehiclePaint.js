@@ -2,7 +2,8 @@ import * as T from 'three'
 
 // The game's own vehicle paint (VehicleLit.shader): sheet metal with seams and rivets, planks, rubber, coal, rust and road dirt,
 // drawn from each part's place in metres, so the models need no UVs. What a part is made of: 0 plain, 1 paint, 2 steel, 3 bright
-// metal, 4 tyre, 5 rim, 6 bare steel, 7 lumps, 9 timber, 10 canvas, 11 paint in panels up to the roof.
+// metal, 4 tyre, 5 rim, 6 bare steel, 7 lumps, 9 timber, 10 canvas, 11 paint in panels up to the roof, 14 logs,
+// 15 a beam, 16 a window of a bus and 17 a head lamp, both lit in the evening.
 const N = 512, LAYERS = 5   // timber, dirt, paint, steel, lumps: tone on the left, mask on the right
 
 export async function loadMetal(url) {
@@ -26,6 +27,7 @@ function kindsByColour(geo, { wheel, coal, rail }) {
     if (c) q.setRGB(c.getX(i), c.getY(i), c.getZ(i)).convertLinearToSRGB(); else q.setRGB(.2, .6, .5)
     const { r, g, b } = q, light = Math.max(r, g, b)
     k[i] = (coal ? 7 : wheel ? (!rail && light < .33 ? 4 : 5)
+      : c && r > .85 && g > .7 && b < .55 ? 17
       : c && (b > r * 1.25 && b > g || r > .7 && (g < .35 || g > .7 && b < .55)) ? 0
       : light < .33 ? 2 : !rail && Math.min(r, g, b) > .6 && Math.max(r, g, b) - Math.min(r, g, b) < .06 ? 3 : rail ? 11 : 1) / 32
   }
@@ -40,6 +42,11 @@ vec2 lay(int l, vec2 p, float size) { return texture(uMetal, vec3(p / size, floa
 float clearAt(float period, float w) { return clamp((period / max(w, 1e-5) - 2.) * .5, 0., 1.); }
 const vec3 DUST = vec3(.25, .185, .115), RUST = vec3(.20, .065, .022);
 float eaten(float first, float share) { float t = mix(.98, .5, clamp(share, 0., 1.)); return smoothstep(t, t + .09, first) * step(.01, share); }
+float facet(vec2 p) {
+  p += .22 * sin(p.yx * 2.3 + vec2(.7, 2.1));
+  vec2 s = vec2(p.x + p.y * .577, p.y * 1.155), f = floor(s), r = s - f;
+  return fract(sin(dot(vec3(f, step(1., r.x + r.y)), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
 vec3 car(inout vec3 c, vec3 q, vec3 n, int kind) {
   if (uRail > .5) q.y -= .6;
   float dirt = 1. - exp(-5. * uAge), rust = 1.7 * smoothstep(.2, 1.1, uAge), fade = clamp(uAge, 0., 1.);
@@ -48,12 +55,17 @@ vec3 car(inout vec3 c, vec3 q, vec3 n, int kind) {
   float w = max(fwidth(q.x) + fwidth(q.z), fwidth(q.y)), smooth_ = .1;
   if (kind == 4) {
     float r = length(q.xy), turn = atan(q.y, q.x) / 6.2832; vec2 g = textureLod(uMetal, vec3(vec2(turn * 5., r + q.z) / 5., 1.), 2.).rg;
-    if (a.z < .6) { vec2 k = vec2(turn * 44. + abs(q.z) * 3., abs(q.z)); float cut = smoothstep(.36, .46, abs(fract(k.x) - .5)); c *= mix(.8, mix(1.25, .35, cut), clearAt(.11, w)); }
+    if (a.z < .6) { vec2 k = vec2(turn * 44. + abs(q.z) * 3., abs(q.z)); float cut = smoothstep(.36, .46, abs(fract(k.x) - .5)); c *= mix(.8, mix(1.25, .35, cut), clearAt(.11, w) * smoothstep(.35, .15, a.z)); }
     else { float ring = smoothstep(.3, .5, abs(fract(r / .085) - .5)); c *= mix(1., 1.15 - .4 * ring, clearAt(.085, w)); }
     c = mix(c, DUST, clamp(.16 + .55 * (g.r - .42), 0., 1.) * .9 * dirt); return vec3(0., 0., .05);
   }
   if (kind == 5) { vec2 g = lay(3, p + 1.7, 2.); c = mix(c * g.r * 2., RUST, eaten(g.g, rust * .35) * .7); c = mix(c, DUST, .24 * dirt); return vec3(0., 0., .3); }
-  if (kind == 7) { t = lay(4, p, 8.); c *= t.r * 2.; return vec3(0., 0., .08); }
+  if (kind == 7) { t = lay(4, p, 3.2); c *= mix(1., t.r * 2., clearAt(.12, w)); return vec3(0., 0., .08); }
+  if (kind == 15) { vec2 g = lay(1, p * 1.6 + uOwn, 5.); c *= mix(1., g.r * 2., .8 * clearAt(.2, w)); return vec3(0., 0., .08); }
+  if (kind == 14) {
+    if (a.x > .7) { vec2 g = lay(1, q.zy * 1.7 + 3., 5.); c *= .80 + .5 * g.r; return vec3(0., 0., .05); }
+    vec2 g = lay(1, vec2(q.x * .35, (q.y + q.z) * 2.6), 5.); c *= mix(1., g.r * 2., .9 * clearAt(.2, w)) * .95; return vec3(0., (g.r - .5) * .8, .05);
+  }
   if (kind == 9) { t = lay(0, p, 7.); c = mix(c * t.r * 2., c * .45, t.g * .5); }
   else if (kind == 10) { float f = q.x / .9 * 6.2832; c *= 1. + .07 * cos(f); lean.x = .16 * sin(f); }
   else if (kind == 6 || kind == 2) { t = lay(3, p + uOwn, 9.); c = mix(c * t.r * 2., RUST * t.r * 2., eaten(t.g, rust * (kind == 6 ? .6 : .4)) * .85); smooth_ = .2; }
@@ -65,24 +77,14 @@ vec3 car(inout vec3 c, vec3 q, vec3 n, int kind) {
     vec2 bloom = lay(3, p * 1.2 + uOwn + 4.1, 9.);
     c = mix(c, RUST * bloom.r * (top ? 1.1 : 2.), eaten(bloom.g, (rust - .3) * (top ? .25 : .8 * (1. - smoothstep(.7, 3.8, q.y)))) * .85);
     float gloss = mix(1., .25, clamp(uAge * 1.6, 0., 1.)); smooth_ = mix(.2, .55, gloss);
-    float along = (top || side ? q.x : q.z + 1.2) / 2.4 + .37, x = (fract(along) - .5) * 2.4, edge = 1.2 - abs(x), wide = max(.028, w * .6);
-    vec3 set_ = fract(sin(vec3(1., 2., 3.) * (floor(along) + (top ? 17. : 0.) + (side ? 5. : 0.)) * 12.9898) * 43758.5);
-    float seam = clamp(1. - edge / wide, 0., 1.) * .028 / wide;
-    c *= .95 + .10 * set_.x;
+    c *= .89 + .22 * facet(p / .7 + uOwn);
     if (top) {
       float rib = (fract(q.z / .62 + .5) - .5) * .62, up = (1. - smoothstep(.045, .10, abs(rib))) * clearAt(.3, w);
       lean.y += sign(rib) * up * smoothstep(0., .05, abs(rib)) * .5; c *= 1. + .10 * up * gloss;
-      c += (.035 + .04 * smoothstep(-.9, .9, x + (t.r - .5) * 6. + set_.y - .5)) * gloss; c *= 1. - .45 * seam;
+      c += (.035 + .04 * smoothstep(-.9, .9, (t.r - .5) * 6.)) * gloss;
     } else {
-      float bow = x / 1.2; lean.x += .10 * bow * bow * bow;
-      float skyline = 1.75 + .35 * (set_.y - .5) + .10 * bow * (set_.z - .5) * 2. + .12 * bow * bow + (t.r - .5) * 1.4;
-      float sky = smoothstep(-.06, .10, q.y - skyline), high = smoothstep(0., 1.8, q.y - skyline);
+      float skyline = 1.75 + (t.r - .5) * 1.4, sky = smoothstep(-.06, .10, q.y - skyline), high = smoothstep(0., 1.8, q.y - skyline);
       c = c * mix(1., mix(.70, 1.08, sky), gloss * .9 + .1) + sky * mix(.085, .015, high) * gloss;
-      float panel = kind == 11 || q.y < 2.7 ? 1. : 0.; c *= 1. - .6 * seam * panel;
-      float lip = clamp(1. - abs(edge - wide * 2.) / wide, 0., 1.) * step(x, 0.) * panel; c *= 1. + .22 * lip * clearAt(.12, w);
-      vec2 v = vec2(edge - .13, (fract(q.y / .24) - .5) * .24);
-      float rivet = (1. - smoothstep(.040, .062, length(v))) * clearAt(.20, w) * panel; c *= 1. + rivet * (v.y > 0. ? .35 : -.55);
-      float rib = q.y - 1.30, press = (1. - smoothstep(.05, .10, abs(rib))) * clearAt(.2, w) * panel; c *= 1. + press * (rib > 0. ? .20 : -.26);
     }
   }
   vec2 g = lay(1, p + uOwn + 2.3, 5.), g2 = lay(1, p * 1.3 + uOwn + 7.7, 16.);
@@ -114,11 +116,14 @@ export function paintVehicle(holder, { metal, rail, age, own }) {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
   vec3 face = normalize(vFace), look = vec3(0.); int kind = int(vKind * 32. + .5);
-  if (kind > 0) look = car(diffuseColor.rgb, vAt, face, kind);`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (kind > 0) roughnessFactor = 1. - look.z * .8;')
+  if (kind > 0 && kind < 16) look = car(diffuseColor.rgb, vAt, face, kind);`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (kind > 0 && kind < 16) roughnessFactor = 1. - look.z * .8;')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-  if (kind > 0) { vec3 fa = abs(face); vec3 lu = fa.y > .72 || fa.z >= fa.x ? vec3(1., 0., 0.) : vec3(0., 0., 1.), lv = fa.y > .72 ? vec3(0., 0., 1.) : vec3(0., 1., 0.);
+  if (kind > 0 && kind < 16) { vec3 fa = abs(face); vec3 lu = fa.y > .72 || fa.z >= fa.x ? vec3(1., 0., 0.) : vec3(0., 0., 1.), lv = fa.y > .72 ? vec3(0., 0., 1.) : vec3(0., 1., 0.);
     normal = normalize(normal + (viewMatrix * vec4(lu * look.x + lv * look.y, 0.)).xyz * .8); }`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  if (kind == 16) totalEmissiveRadiance += vec3(1., .46, .12) * (abs(face.x) > .6 ? .10 : .62 + .12 * sin(vAt.x * 5.2));
+  if (kind == 17) totalEmissiveRadiance += vec3(1., .80, .42) * 1.1;`)
     }
     m.customProgramCacheKey = () => 'vehicle-paint'
   })

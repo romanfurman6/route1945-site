@@ -10,7 +10,6 @@ import './cargo.css'
 import { SOCIALS, STEAM_URL } from './config.js'
 
 const Garage = lazy(() => import('./Garage.jsx'))
-const MiniGame = lazy(() => import('./MiniGame.jsx'))
 const ICONS = { discord: siDiscord, youtube: siYoutube, x: siX, instagram: siInstagram, threads: siThreads, steam: siSteam }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const EASE = [0.16, 1, 0.3, 1]
@@ -302,7 +301,7 @@ function End({ onTeaser }) {
           ))}
         </ul>
       </div>
-      <footer>© 2026 Route 1945. Steam and the Steam logo are trademarks of Valve Corporation.</footer>
+      <footer>© 2027 Route 1945. Steam and the Steam logo are trademarks of Valve Corporation.</footer>
     </section>
   )
 }
@@ -332,13 +331,6 @@ function GarageSlot() {
   return <section className="scene garage" ref={ref}>{near && <Suspense fallback={null}><Garage progress={p} /></Suspense>}</section>
 }
 
-function MiniSlot() {
-  const ref = useRef(null)
-  const near = useInView(ref, { margin: '100% 0px', once: true })
-  const cta = STEAM_URL ? <SteamButton /> : <a className="btn red" href={SOCIALS[0].url} target="_blank" rel="noopener"><Brand id="discord" />Join Discord</a>
-  return <div className="mini-slot" ref={ref}>{near && <Suspense fallback={null}><MiniGame cta={cta} /></Suspense>}</div>
-}
-
 export default function App() {
   const [teaser, setTeaser] = useState(false)
   const film = useRef(null)
@@ -354,7 +346,6 @@ export default function App() {
       <Nav onTeaser={open} />
       <main>
         <Hero onTeaser={open} />
-        <MiniSlot />
         <CargoPile />
         <Ride />
         <GarageSlot />
