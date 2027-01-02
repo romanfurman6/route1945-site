@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
-import { ArrowUpRightIcon, ChartLineUpIcon, HammerIcon, MapTrifoldIcon, PathIcon, StrategyIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, ChartLineUpIcon, HammerIcon, MapTrifoldIcon, PathIcon, PlayIcon, StrategyIcon, XIcon } from '@phosphor-icons/react'
 import { siDiscord, siInstagram, siSteam, siThreads, siX, siYoutube } from 'simple-icons'
 import { useSequence } from './useSequence.js'
 import { CargoPile } from './Cargo.jsx'
@@ -68,7 +69,7 @@ function SteamButton() {
   return <a className="btn red" href={STEAM_URL} target="_blank" rel="noopener"><Brand id="steam" />Wishlist on Steam</a>
 }
 
-function Nav() {
+function Nav({ onTeaser }) {
   const { scrollY } = useScroll()
   const [on, set] = useState(false)
   useMotionValueEvent(scrollY, 'change', v => set(v > innerHeight * 0.6))
@@ -76,13 +77,14 @@ function Nav() {
     <motion.header className="nav" initial={false} animate={{ y: on ? 0 : -90 }} transition={{ duration: 0.5, ease: EASE }} inert={!on}>
       <a href="#top" aria-label="Route 1945"><img src="./assets/wordmark.svg" alt="Route 1945" /></a>
       <nav>
+        <button className="link" onClick={onTeaser}>Watch teaser</button>
         {STEAM_URL ? <SteamButton /> : <a className="btn red small" href={SOCIALS[0].url} target="_blank" rel="noopener"><Brand id="discord" />Join Discord</a>}
       </nav>
     </motion.header>
   )
 }
 
-function Hero() {
+function Hero({ onTeaser }) {
   const ref = useRef(null)
   const p = useStage(ref)
   const film = useTransform(p, [0.1, 0.36, 0.62, 0.95], [0, 8 / 72, 26 / 72, 1])   // the rubble goes slowly, the houses come fast
@@ -118,7 +120,8 @@ function Hero() {
           </motion.p>
           <motion.div className="actions" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.1, ease: EASE }}>
             <SteamButton />
-            <a className={STEAM_URL ? 'btn ghost' : 'btn red'} href={SOCIALS[0].url} target="_blank" rel="noopener"><Brand id="discord" />Join Discord</a>
+            <button className={STEAM_URL ? 'btn ghost' : 'btn red'} onClick={onTeaser}><PlayIcon weight="fill" />Watch teaser</button>
+            {!STEAM_URL && <a className="btn ghost" href={SOCIALS[0].url} target="_blank" rel="noopener"><Brand id="discord" />Join Discord</a>}
           </motion.div>
         </motion.div>
         <motion.div className="fill foot-shade" style={{ opacity: dateIn }} />
@@ -285,11 +288,19 @@ function Maps() {
   )
 }
 
-function End() {
+function End({ onTeaser }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
+  const scale = useTransform(scrollYProgress, [0, 1], [1.25, 1])
   return (
-    <section className="end">
+    <section className="end" ref={ref}>
+      <button className="teaser" onClick={onTeaser} aria-label="Watch the teaser">
+        <motion.img style={{ scale }} src="./img/teaser.webp" alt="" loading="lazy" />
+        <span><PlayIcon weight="fill" /></span>
+      </button>
       <div className="follow">
-        <div><h2>Come along</h2><SteamButton /></div>
+        <h2>Come along</h2>
+        <SteamButton />
         <ul>
           {SOCIALS.map(s => (
             <li key={s.id}><a href={s.url} target="_blank" rel="noopener"><Brand id={s.id} /><b>{s.name}</b><span>{s.handle}</span><ArrowUpRightIcon weight="bold" /></a></li>
@@ -301,20 +312,47 @@ function End() {
   )
 }
 
+function Teaser({ onClose, film }) {
+  const box = useRef(null)
+  const [small] = useState(() => matchMedia('(max-width: 900px), (max-height: 500px)').matches)
+  useEffect(() => {
+    const before = document.activeElement
+    const key = e => { if (e.key === 'Escape') onClose() }
+    addEventListener('keydown', key); document.documentElement.style.overflow = 'hidden'; box.current.focus()
+    return () => { removeEventListener('keydown', key); document.documentElement.style.overflow = ''; before?.focus?.() }
+  }, [onClose])
+  return (
+    <motion.div className="modal" role="dialog" aria-modal="true" aria-label="Teaser" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <motion.video ref={film} src={small ? './media/teaser-720.mp4' : './media/teaser.mp4'} poster="./media/teaser-poster.webp" preload="auto" controls playsInline initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ duration: 0.5, ease: EASE }} />
+      <button className="close" ref={box} onClick={onClose} aria-label="Close"><XIcon weight="bold" /></button>
+    </motion.div>
+  )
+}
+
 export default function App() {
+  const [teaser, setTeaser] = useState(false)
+  const film = useRef(null)
+  // Started by hand inside the tap: phones refuse a video with sound that starts by itself (Low Power Mode, browsers inside apps).
+  const open = () => {
+    flushSync(() => setTeaser(true))
+    const v = film.current
+    v?.play().catch(e => { if (e.name === 'NotAllowedError') { v.muted = true; v.play().catch(() => {}) } })
+  }
+  const [close] = useState(() => () => setTeaser(false))
   return (
     <>
-      <Nav />
+      <Nav onTeaser={open} />
       <main>
-        <Hero />
+        <Hero onTeaser={open} />
         <CargoPile />
         <Ride />
         <City />
         <ShotsSlot />
         <Seasons />
         <Maps />
-        <End />
+        <End onTeaser={open} />
       </main>
+      <AnimatePresence>{teaser && <Teaser onClose={close} film={film} />}</AnimatePresence>
     </>
   )
 }
