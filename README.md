@@ -7,7 +7,7 @@ One-page site for **Route 1945**: React, [motion](https://motion.dev) for the sc
 - `src/config.js`: the Steam link (empty: the Wishlist buttons stay hidden) and the social links.
 - `public/seq/`: filmed frames, packed coarse to fine. To replace them put numbered `.webp` files in `<folder>/street_l`, `street_p`, `city_l`, `city_p` (`_l` landscape, `_p` phone) and run `node tools/pack-frames.mjs <folder>`.
 - `public/img/`: seasons, screenshots and country maps, all from the game.
-- `public/media/teaser.mp4`: the teaser. `train_l.mp4`, `train_p.mp4`: the train ride, plays by itself when on screen.
+- `train_l.mp4`, `train_p.mp4`: the train ride, plays by itself when on screen.
 - `public/CNAME`: custom domain.
 
 ## Publishing

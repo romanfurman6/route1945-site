@@ -9,7 +9,7 @@
 .top-shade{display:none}
 .shots.free .stage{position:static;overflow-x:auto}
 
-/* one accent (red), one radius (6 px), one theme. Layers: 1 picture, 2 text, 5 nav, 10 teaser */
+/* one accent (red), one radius (6 px), one theme. Layers: 1 picture, 2 text, 5 nav */
 :root{--bar:calc(100lvh - 100svh);/* what a phone browser's own bars can cover */--bg:#141112;--cream:#fff3dc;--soft:rgba(255,243,220,.76);--line:rgba(255,243,220,.16);--red:#be343a;--r:6px;--pad:clamp(20px,4.4vw,72px);
   --cond:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--body:'Barlow',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -38,7 +38,6 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .nav{position:fixed;z-index:5;inset:0 0 auto;height:72px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;background:rgba(20,17,18,.92)}
 .nav img{height:52px;width:auto}
 .nav nav{display:flex;align-items:center;gap:26px}
-.link{font:700 18px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;padding:14px 0}.link:hover{color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 
 .hero{height:500vh}
 .hero-copy{position:absolute;inset:0;height:100vh;height:100svh;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -87,12 +86,8 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .country figcaption{position:relative;z-index:1;font:800 clamp(34px,4vw,68px)/1 var(--cond);text-transform:uppercase;margin-top:-10px}
 .country.ukr{grid-column:4/13}.country.pol{grid-column:1/7;margin-top:5vw}.country.deu{grid-column:8/13;margin-top:10vw}
 
-.end{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(32px,5vw,96px);padding:14vh var(--pad) 28px;align-items:center}
-.teaser{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:var(--r);width:100%}
-.teaser img{width:100%;height:100%;object-fit:cover}
-.teaser>span{position:absolute;inset:0;margin:auto;width:104px;height:104px;display:grid;place-items:center;border-radius:var(--r);background:var(--red);transition:transform .3s cubic-bezier(.16,1,.3,1)}
-.teaser:hover>span{transform:scale(1.12)}
-.teaser svg{width:44px;height:44px}
+.end{padding:14vh var(--pad) 28px}
+.follow{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(32px,5vw,96px);align-items:start}
 .follow h2{margin-bottom:22px}
 .follow .btn{margin-bottom:22px}
 .follow ul{list-style:none}
@@ -106,15 +101,10 @@ h2{font:800 clamp(44px,6.6vw,112px)/.92 var(--cond);text-transform:uppercase;let
 .brand{width:28px;height:28px}.btn .brand{width:22px;height:22px}
 footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
 
-.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;align-content:center;gap:12px;padding:24px;background:rgba(14,11,12,.95)}
-.modal video{width:min(1360px,100%,calc(82vh * 16 / 9));aspect-ratio:16/9;border-radius:var(--r);background:#0c0a0b}
-.credit{font-size:14px;color:var(--soft);text-align:center}.credit a{text-decoration:underline;text-underline-offset:3px}
-.close{position:absolute;top:18px;right:22px;width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r);background:var(--red)}
-.close svg{width:22px;height:22px}
 
 @media (max-width:767px) and (max-aspect-ratio:1/1){
   body{font-size:17px}
-  .nav{height:64px}.nav img{height:44px}.nav .link{display:none}
+  .nav{height:64px}.nav img{height:44px}
   .hero{height:460vh}
   .actions{flex-direction:column;align-self:stretch;padding:0 12px}.actions .btn{width:100%}
   .beat,.city .beat{max-width:none;left:var(--pad)!important;right:var(--pad)!important;text-align:left!important}
@@ -126,7 +116,7 @@ footer{grid-column:1/-1;margin-top:8vh;font-size:14px;color:var(--soft)}
   .season-name{bottom:calc(20px + var(--bar))}
   .country{grid-column:1/-1!important;margin-top:0!important}.country+.country{margin-top:7vh!important}
   .country figcaption{margin-top:8px}
-  .end{grid-template-columns:1fr}
+  .follow{grid-template-columns:1fr;gap:0}
 }
 /* a phone on its side: everything has to live in about 340 px of height */
 @media (max-height:500px) and (min-aspect-ratio:1/1){
